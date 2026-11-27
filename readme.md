@@ -7,9 +7,9 @@ A lightweight, animated SVG circuit-board background that generates a new random
 Add `<div class="background"></div>` to your HTML and load `style.css` and `script.js`:
 
 ```
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/tkdeng/web-circuit-background/style.css"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/tkdeng/web-circuit-background/style.min.css"/>
 
-<script src="https://cdn.jsdelivr.net/gh/tkdeng/web-circuit-background/script.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/tkdeng/web-circuit-background/script.min.js" defer></script>
 
 <div class="background"></div>
 ```
