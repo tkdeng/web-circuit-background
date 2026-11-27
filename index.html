@@ -3,12 +3,370 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, minimum-scale=1.0"/>
-  <meta name="description" content="desc"/>
+  <meta name="description" content="Lightweight animated SVG circuit-board background demo"/>
   <title>Circuit BG</title>
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .demo-controls {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .customize-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: linear-gradient(135deg, #06b6d4, #2563eb);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(6, 182, 212, 0.35);
+      transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .customize-btn:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 10px 28px rgba(6, 182, 212, 0.48);
+      transform: translateY(-1px);
+    }
+
+    .demo-panel {
+      width: 300px;
+      max-width: calc(100vw - 28px);
+      max-height: calc(100vh - 90px);
+      overflow-y: auto;
+      background: rgba(18, 20, 25, 0.9);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(128, 138, 156, 0.22);
+      border-radius: 16px;
+      padding: 16px;
+      color: #e5e7eb;
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .demo-panel.hidden {
+      display: none;
+    }
+
+    .panel-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #f9fafb;
+    }
+
+    .theme-btn {
+      appearance: none;
+      border: 1px solid rgba(128, 138, 156, 0.28);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f3f4f6;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #9ca3af;
+      margin-bottom: 6px;
+    }
+
+    /* Gmail-style compact color swatch grid */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+    }
+
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+      position: relative;
+    }
+
+    .swatch:hover {
+      transform: scale(1.1);
+    }
+
+    .swatch.active {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.24);
+    }
+
+    .swatch-neutral {
+      background: linear-gradient(135deg, #64748b 50%, #d8dee9 50%);
+    }
+
+    .load-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .load-btn {
+      appearance: none;
+      width: 100%;
+      border: 1px solid rgba(128, 138, 156, 0.28);
+      background: rgba(255, 255, 255, 0.07);
+      color: #f3f4f6;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .load-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #e0f2fe;
+    }
+
+    .sub-section {
+      border-top: 1px solid rgba(128, 138, 156, 0.18);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ctrl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #d1d5db;
+    }
+
+    .ctrl-val {
+      font-variant-numeric: tabular-nums;
+      color: #9ca3af;
+      font-size: 11px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #9ca3af;
+      cursor: pointer;
+      height: 4px;
+    }
+  </style>
 </head>
 <body>
   <div class="background"></div>
+
+  <div class="demo-controls">
+    <div id="demo-panel" class="demo-panel hidden">
+      <div class="panel-top">
+        <span class="panel-title">Circuit Demo</span>
+        <button id="theme-toggle" class="theme-btn" type="button">Theme: Auto</button>
+      </div>
+
+      <div>
+        <div class="section-label">Accent Color</div>
+        <div id="swatch-grid" class="swatch-grid">
+          <button class="swatch swatch-neutral active" type="button" data-color="" title="Default"></button>
+          <button class="swatch" type="button" data-color="cyan" style="background: cyan;" title="Cyan"></button>
+          <button class="swatch" type="button" data-color="dodgerblue" style="background: dodgerblue;" title="Blue"></button>
+          <button class="swatch" type="button" data-color="mediumpurple" style="background: mediumpurple;" title="Purple"></button>
+          <button class="swatch" type="button" data-color="hotpink" style="background: hotpink;" title="Pink"></button>
+          <button class="swatch" type="button" data-color="crimson" style="background: crimson;" title="Red"></button>
+          <button class="swatch" type="button" data-color="coral" style="background: coral;" title="Orange"></button>
+          <button class="swatch" type="button" data-color="gold" style="background: gold;" title="Yellow"></button>
+          <button class="swatch" type="button" data-color="limegreen" style="background: limegreen;" title="Green"></button>
+          <button class="swatch" type="button" data-color="teal" style="background: teal;" title="Teal"></button>
+          <button class="swatch" type="button" data-color="aqua" style="background: aqua;" title="Aqua"></button>
+          <button class="swatch" type="button" data-color="violet" style="background: violet;" title="Violet"></button>
+        </div>
+      </div>
+
+      <div class="load-row">
+        <button id="load-toggle" class="load-btn" type="button">Loading Boost: Off (1x)</button>
+      </div>
+
+      <div class="sub-section">
+        <div class="section-label">Fine-Tuning</div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-head">
+            <span>Frequency</span>
+            <span id="val-freq" class="ctrl-val">0.8</span>
+          </div>
+          <input id="inp-freq" type="range" min="0.2" max="5" step="0.2" value="0.8" />
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-head">
+            <span>Tail Size</span>
+            <span id="val-tail" class="ctrl-val">55</span>
+          </div>
+          <input id="inp-tail" type="range" min="15" max="150" step="5" value="55" />
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-head">
+            <span>Tail Fade</span>
+            <span id="val-fade" class="ctrl-val">1.8</span>
+          </div>
+          <input id="inp-fade" type="range" min="1.0" max="3.5" step="0.1" value="1.8" />
+        </div>
+
+        <div class="ctrl-row">
+          <div class="ctrl-head">
+            <span>Thread Width</span>
+            <span id="val-width" class="ctrl-val">4.0</span>
+          </div>
+          <input id="inp-width" type="range" min="1" max="8" step="0.2" value="4.0" />
+        </div>
+      </div>
+    </div>
+
+    <button id="customize-btn" class="customize-btn" type="button">Customize</button>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const panel = document.getElementById("demo-panel");
+      const customizeBtn = document.getElementById("customize-btn");
+      const themeBtn = document.getElementById("theme-toggle");
+      const loadBtn = document.getElementById("load-toggle");
+      const swatches = document.querySelectorAll("#swatch-grid .swatch");
+
+      const inpFreq = document.getElementById("inp-freq");
+      const inpTail = document.getElementById("inp-tail");
+      const inpFade = document.getElementById("inp-fade");
+      const inpWidth = document.getElementById("inp-width");
+
+      const valFreq = document.getElementById("val-freq");
+      const valTail = document.getElementById("val-tail");
+      const valFade = document.getElementById("val-fade");
+      const valWidth = document.getElementById("val-width");
+
+      customizeBtn.addEventListener("click", () => {
+        panel.classList.toggle("hidden");
+      });
+
+      // Cycle Auto -> Dark -> Light
+      const schemes = [
+        { label: "Theme: Auto", value: "dark light" },
+        { label: "Theme: Dark", value: "dark" },
+        { label: "Theme: Light", value: "light" }
+      ];
+      let schemeIdx = 0;
+      themeBtn.addEventListener("click", () => {
+        schemeIdx = (schemeIdx + 1) % schemes.length;
+        const next = schemes[schemeIdx];
+        themeBtn.textContent = next.label;
+        document.documentElement.style.setProperty("--scheme", next.value);
+      });
+
+      // Gmail-style accent color swatches
+      swatches.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          swatches.forEach((s) => s.classList.remove("active"));
+          btn.classList.add("active");
+          const color = btn.dataset.color;
+          if (color) {
+            document.documentElement.style.setProperty("--circuit-color", color);
+          } else {
+            document.documentElement.style.removeProperty("--circuit-color");
+          }
+        });
+      });
+
+      // Loading boost toggle (1x <-> 5x)
+      let loading = false;
+      loadBtn.addEventListener("click", () => {
+        loading = !loading;
+        const mult = loading ? 5 : 1;
+        loadBtn.classList.toggle("active", loading);
+        loadBtn.textContent = loading ? "Loading Boost: On (5x)" : "Loading Boost: Off (1x)";
+        if (window.CircuitBackground) {
+          window.CircuitBackground.setLoad(mult);
+        }
+      });
+
+      // Fine-tuning sliders
+      inpFreq.addEventListener("input", (e) => {
+        const v = parseFloat(e.target.value);
+        valFreq.textContent = v.toFixed(1);
+        if (window.CircuitBackground && window.CircuitBackground.config) {
+          window.CircuitBackground.config.frequency = v;
+        }
+      });
+
+      inpTail.addEventListener("input", (e) => {
+        const v = parseFloat(e.target.value);
+        valTail.textContent = v;
+        if (window.CircuitBackground && window.CircuitBackground.config) {
+          window.CircuitBackground.config.tailSize = v;
+        }
+      });
+
+      inpFade.addEventListener("input", (e) => {
+        const v = parseFloat(e.target.value);
+        valFade.textContent = v.toFixed(1);
+        if (window.CircuitBackground && window.CircuitBackground.config) {
+          window.CircuitBackground.config.tailFade = v;
+        }
+      });
+
+      inpWidth.addEventListener("input", (e) => {
+        const v = parseFloat(e.target.value);
+        valWidth.textContent = v.toFixed(1);
+        document.documentElement.style.setProperty("--circuit-thread-width", v);
+      });
+    });
+  </script>
 </body>
 </html>

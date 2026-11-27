@@ -2,6 +2,8 @@
 
 A lightweight, animated SVG circuit-board background that generates a new random layout on page load, with automatic dark/light theme support and `prefers-reduced-motion` accessibility.
 
+Demo: [https://tkdeng.github.io/web-circuit-background/](https://tkdeng.github.io/web-circuit-background/)
+
 ## Quick Setup
 
 Add `<div class="background"></div>` to your HTML and load `style.css` and `script.js`:
