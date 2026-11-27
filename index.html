@@ -29,6 +29,27 @@
       gap: 10px;
     }
 
+    .reload-btn {
+      appearance: none;
+      border: 1px solid rgba(128, 138, 156, 0.28);
+      background: rgba(20, 22, 27, 0.82);
+      backdrop-filter: blur(12px);
+      color: #e5e7eb;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .reload-btn:hover {
+      background: rgba(34, 38, 46, 0.94);
+      border-color: rgba(128, 138, 156, 0.5);
+      transform: translateY(-1px);
+    }
+
     .customize-btn {
       appearance: none;
       border: 1px solid rgba(255, 255, 255, 0.22);
@@ -271,13 +292,16 @@
       </div>
     </div>
 
+    <button id="reload-btn" class="reload-btn" type="button">Reload</button>
     <button id="customize-btn" class="customize-btn" type="button">Customize</button>
   </div>
 
   <script>
     document.addEventListener("DOMContentLoaded", () => {
+      const STORAGE_KEY = "circuit-bg-demo-settings";
       const panel = document.getElementById("demo-panel");
       const customizeBtn = document.getElementById("customize-btn");
+      const reloadBtn = document.getElementById("reload-btn");
       const themeBtn = document.getElementById("theme-toggle");
       const loadBtn = document.getElementById("load-toggle");
       const swatches = document.querySelectorAll("#swatch-grid .swatch");
@@ -292,79 +316,140 @@
       const valFade = document.getElementById("val-fade");
       const valWidth = document.getElementById("val-width");
 
-      customizeBtn.addEventListener("click", () => {
-        panel.classList.toggle("hidden");
-      });
-
-      // Cycle Auto -> Dark -> Light
       const schemes = [
         { label: "Theme: Auto", value: "dark light" },
         { label: "Theme: Dark", value: "dark" },
         { label: "Theme: Light", value: "light" }
       ];
-      let schemeIdx = 0;
-      themeBtn.addEventListener("click", () => {
-        schemeIdx = (schemeIdx + 1) % schemes.length;
-        const next = schemes[schemeIdx];
-        themeBtn.textContent = next.label;
-        document.documentElement.style.setProperty("--scheme", next.value);
-      });
 
-      // Gmail-style accent color swatches
-      swatches.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          swatches.forEach((s) => s.classList.remove("active"));
-          btn.classList.add("active");
-          const color = btn.dataset.color;
-          if (color) {
-            document.documentElement.style.setProperty("--circuit-color", color);
-          } else {
-            document.documentElement.style.removeProperty("--circuit-color");
+      const state = {
+        schemeIdx: 0,
+        color: "",
+        loading: false,
+        frequency: 0.8,
+        tailSize: 55,
+        tailFade: 1.8,
+        threadWidth: 4.0,
+        panelOpen: false
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            Object.assign(state, JSON.parse(raw));
           }
-        });
-      });
+        } catch (_) {}
+      }
 
-      // Loading boost toggle (1x <-> 5x)
-      let loading = false;
-      loadBtn.addEventListener("click", () => {
-        loading = !loading;
-        const mult = loading ? 5 : 1;
-        loadBtn.classList.toggle("active", loading);
-        loadBtn.textContent = loading ? "Loading Boost: On (5x)" : "Loading Boost: Off (1x)";
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function applyState() {
+        // Panel visibility & Customize/X toggle label
+        panel.classList.toggle("hidden", !state.panelOpen);
+        customizeBtn.textContent = state.panelOpen ? "✕" : "Customize";
+        customizeBtn.setAttribute("aria-label", state.panelOpen ? "Close customize menu" : "Customize");
+
+        // Theme scheme
+        const idx = Math.max(0, Math.min(schemes.length - 1, Number(state.schemeIdx) || 0));
+        state.schemeIdx = idx;
+        themeBtn.textContent = schemes[idx].label;
+        document.documentElement.style.setProperty("--scheme", schemes[idx].value);
+
+        // Accent color
+        swatches.forEach((s) => s.classList.toggle("active", s.dataset.color === state.color));
+        if (state.color) {
+          document.documentElement.style.setProperty("--circuit-color", state.color);
+        } else {
+          document.documentElement.style.removeProperty("--circuit-color");
+        }
+
+        // Loading boost
+        const mult = state.loading ? 5 : 1;
+        loadBtn.classList.toggle("active", state.loading);
+        loadBtn.textContent = state.loading ? "Loading Boost: On (5x)" : "Loading Boost: Off (1x)";
         if (window.CircuitBackground) {
           window.CircuitBackground.setLoad(mult);
         }
+
+        // Fine-tuning sliders
+        inpFreq.value = state.frequency;
+        valFreq.textContent = Number(state.frequency).toFixed(1);
+        inpTail.value = state.tailSize;
+        valTail.textContent = state.tailSize;
+        inpFade.value = state.tailFade;
+        valFade.textContent = Number(state.tailFade).toFixed(1);
+        inpWidth.value = state.threadWidth;
+        valWidth.textContent = Number(state.threadWidth).toFixed(1);
+
+        document.documentElement.style.setProperty("--circuit-thread-width", state.threadWidth);
+        if (window.CircuitBackground && window.CircuitBackground.config) {
+          window.CircuitBackground.config.frequency = Number(state.frequency);
+          window.CircuitBackground.config.tailSize = Number(state.tailSize);
+          window.CircuitBackground.config.tailFade = Number(state.tailFade);
+        }
+      }
+
+      loadState();
+      applyState();
+
+      customizeBtn.addEventListener("click", () => {
+        state.panelOpen = panel.classList.contains("hidden");
+        applyState();
+        saveState();
       });
 
-      // Fine-tuning sliders
+      reloadBtn.addEventListener("click", () => {
+        saveState();
+        window.location.reload();
+      });
+
+      themeBtn.addEventListener("click", () => {
+        state.schemeIdx = (state.schemeIdx + 1) % schemes.length;
+        applyState();
+        saveState();
+      });
+
+      swatches.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.color = btn.dataset.color || "";
+          applyState();
+          saveState();
+        });
+      });
+
+      loadBtn.addEventListener("click", () => {
+        state.loading = !state.loading;
+        applyState();
+        saveState();
+      });
+
       inpFreq.addEventListener("input", (e) => {
-        const v = parseFloat(e.target.value);
-        valFreq.textContent = v.toFixed(1);
-        if (window.CircuitBackground && window.CircuitBackground.config) {
-          window.CircuitBackground.config.frequency = v;
-        }
+        state.frequency = parseFloat(e.target.value);
+        applyState();
+        saveState();
       });
 
       inpTail.addEventListener("input", (e) => {
-        const v = parseFloat(e.target.value);
-        valTail.textContent = v;
-        if (window.CircuitBackground && window.CircuitBackground.config) {
-          window.CircuitBackground.config.tailSize = v;
-        }
+        state.tailSize = parseFloat(e.target.value);
+        applyState();
+        saveState();
       });
 
       inpFade.addEventListener("input", (e) => {
-        const v = parseFloat(e.target.value);
-        valFade.textContent = v.toFixed(1);
-        if (window.CircuitBackground && window.CircuitBackground.config) {
-          window.CircuitBackground.config.tailFade = v;
-        }
+        state.tailFade = parseFloat(e.target.value);
+        applyState();
+        saveState();
       });
 
       inpWidth.addEventListener("input", (e) => {
-        const v = parseFloat(e.target.value);
-        valWidth.textContent = v.toFixed(1);
-        document.documentElement.style.setProperty("--circuit-thread-width", v);
+        state.threadWidth = parseFloat(e.target.value);
+        applyState();
+        saveState();
       });
     });
   </script>
