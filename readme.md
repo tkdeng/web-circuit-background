@@ -9,9 +9,9 @@ Demo: [https://circuit-bg.tkdeng.com](https://circuit-bg.tkdeng.com)
 Add `<div class="background"></div>` to your HTML and load `style.css` and `script.js`:
 
 ```html
-<link rel="stylesheet" href="https://circuit-bg.tkdeng.com/style.css"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/tkdeng/web-circuit-background@1.2.0/style.min.css"/>
 
-<script src="https://circuit-bg.tkdeng.com/script.js" defer></script>
+<script src="https://cdn.jsdelivr.net/gh/tkdeng/web-circuit-background@1.2.0/script.min.js" defer></script>
 
 <div class="background"></div>
 ```
