@@ -55,7 +55,7 @@ CircuitBackground.setLoad(1);
 
 ### Shapes (`CircuitBackground.shapes()`)
 
-Controls which built-in lines and external SVG shapes are rendered (`["#lines", "/svg/shapes.svg"]` by default):
+Controls which built-in lines and external SVG shapes are rendered (`["#lines"]` by default):
 
 * **`"#lines"`** — Includes the built-in line and multi-direction trace system
 * **SVG URL** (e.g. `"/svg/shapes.svg"`) — Loads `<path>` outlines from an external SVG file
