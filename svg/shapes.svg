@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 100">
+  <!-- Square -->
+  <path id="square" d="M 15 15 L 85 15 L 85 85 L 15 85 Z" />
+
+  <!-- Circle -->
+  <path id="circle" d="M 150 12 A 38 38 0 1 1 149.99 12 Z" />
+
+  <!-- Octagon -->
+  <path id="octagon" d="M 235 12 L 265 12 L 288 35 L 288 65 L 265 88 L 235 88 L 212 65 L 212 35 Z" />
+
+  <!-- Triangle -->
+  <path id="triangle" d="M 350 12 L 388 82 L 312 82 Z" />
+
+  <!-- 5-Point Star -->
+  <path id="star" d="M 450 10 L 461.8 34.5 L 489 38.2 L 469.2 57.2 L 474.1 84.2 L 450 71.2 L 425.9 84.2 L 430.8 57.2 L 411 38.2 L 438.2 34.5 Z" />
+
+  <!-- Hexagon -->
+  <path id="hexagon" d="M 550 12 L 583 31 L 583 69 L 550 88 L 517 69 L 517 31 Z" />
+
+  <!-- Diamond -->
+  <path id="diamond" d="M 650 10 L 686 50 L 650 90 L 614 50 Z" />
+</svg>
