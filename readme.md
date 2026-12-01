@@ -81,7 +81,7 @@ URL query parameters (`?rotation=static`, `?rotation=flip`, `?fill`) are also su
 
 ```js
 // Use only external shapes (with URL fallbacks for any unspecified SVG attributes)
-CircuitBackground.shapes(["/svg/tpf.svg?rotation=flip"]);
+CircuitBackground.shapes(["/svg/shapes.svg"]);
 
 // Use randomized lines only
 CircuitBackground.shapes([]);
