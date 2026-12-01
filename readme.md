@@ -2,16 +2,16 @@
 
 A lightweight, animated SVG circuit-board background that generates a new random layout on page load, with automatic dark/light theme support and `prefers-reduced-motion` accessibility.
 
-Demo: [https://tkdeng.github.io/web-circuit-background/](https://tkdeng.github.io/web-circuit-background/)
+Demo: [https://circuit-bg.tkdeng.com](https://circuit-bg.tkdeng.com)
 
 ## Quick Setup
 
 Add `<div class="background"></div>` to your HTML and load `style.css` and `script.js`:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/tkdeng/web-circuit-background/style.min.css"/>
+<link rel="stylesheet" href="https://circuit-bg.tkdeng.com/style.css"/>
 
-<script src="https://cdn.jsdelivr.net/gh/tkdeng/web-circuit-background/script.min.js" defer></script>
+<script src="https://circuit-bg.tkdeng.com/script.js" defer></script>
 
 <div class="background"></div>
 ```
@@ -20,7 +20,7 @@ Add `<div class="background"></div>` to your HTML and load `style.css` and `scri
 
 ### Accent Color (`--circuit-color`)
 
-By default, animated pulses use a subtle neutral tone. To add color, set `--circuit-color` in your CSS (e.g., on `:root` or `.background`).
+By default, animated pulses use a subtle neutral tone. To add color, set `--circuit-color` in your CSS (e.g. on `:root` or `.background`).
 
 ```css
 :root {
@@ -57,15 +57,15 @@ CircuitBackground.setLoad(1);
 
 Controls which built-in lines and external SVG shapes are rendered (`["#lines"]` by default):
 
-* **`"#lines"`** — Includes the built-in line and multi-direction trace system
-* **SVG URL** (e.g. `"/svg/shapes.svg"`) — Loads `<path>` outlines from an external SVG file
-* **`[]` (empty array)** — Uses only randomized lines (omits preset line shapes and external SVGs)
+* **`"#lines"`** — Includes the built-in randomized traces **and** the multi-direction preset line shapes
+* **SVG URL** (e.g. `"/svg/shapes.svg"`) — Loads `<path>` / `<g>` outlines from an external SVG file
+* **`[]` (empty array)** — Uses only the randomized sweeping traces (skips preset line shapes and any external SVGs)
 
-External SVG files can configure behavior directly on `<path>` or `<g>` elements via attributes (with `<g>` grouping multiple `<path>` elements into a single shape):
+External SVG files can configure behavior on `<path>` or `<g>` elements (a `<g>` groups multiple paths into one shape):
 
-* **`rotation="static"`** — Disables random rotation
-* **`rotation="flip"`** — Keeps the shape upright and randomly flips it horizontally
-* **`fill="true"`** — Fills self-closing paths with the trace color
+* **`rotation="static"`** — No random rotation
+* **`rotation="flip"`** — Stays upright; randomly flips horizontally
+* **`fill="true"`** — Fills closed paths with the trace color
 
 ```xml
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100">
@@ -77,13 +77,13 @@ External SVG files can configure behavior directly on `<path>` or `<g>` elements
 </svg>
 ```
 
-URL query parameters (`?rotation=static`, `?rotation=flip`, `?fill`) are also supported as fallbacks for any paths or groups that leave those attributes unspecified:
+URL query parameters (`?rotation=static`, `?rotation=flip`, `?fill`) are also supported and apply to any paths or groups that do not set the attribute themselves:
 
 ```js
-// Use only external shapes (with URL fallbacks for any unspecified SVG attributes)
-CircuitBackground.shapes(["/svg/shapes.svg"]);
+// External shapes only
+CircuitBackground.shapes(["/svg/shapes.svg?rotation=flip"]);
 
-// Use randomized lines only
+// Randomized lines only
 CircuitBackground.shapes([]);
 ```
 
@@ -120,11 +120,18 @@ Defaults are pre-tuned to stay subtle behind page content and rarely need change
 | `minSpeed` / `maxSpeed` | `120` / `250` | Normal pulse speed range |
 | `frequency` | `0.8` | Base pulses per second |
 | `fastMinSpeed` / `fastMaxSpeed` | `440` / `560` | Fast-tier pulse speed range |
-| `fastThreadChance` / `fastFreqRatio` | `0.18` / `0.35` | Share and firing rate of fast threads |
+| `fastThreadChance` / `fastFreqRatio` | `0.18` / `0.35` | Share and relative firing rate of fast threads |
 | `tailSize` / `tailFade` | `55` / `1.8` | Pulse tail length and fade curve |
 | `minThreads` / `maxThreads` | `28` / `58` | Generated trace count range |
 | `spacingMin` / `spacingMax` | `2` / `5` | Relative spacing between traces |
 | `shapePadding` | `1` | Minimum grid-cell padding between shapes/traces |
 | `shapePlacementsMin` / `shapePlacementsMax` | `4` / `9` | Multi-direction preset line shape count |
-| `svgShapeCountMin` / `svgShapeCountMax` | `4` / `9` | Minimum external SVG shape count |
+| `svgShapeCountMin` / `svgShapeCountMax` | `4` / `9` | External SVG shape count range |
 | `loadMultiplier` | `1` | Initial load multiplier |
+```
+
+Changes made:
+- Fixed “fallbacks” language for URL query params (now described accurately as an alternative that applies when the SVG attribute is missing).
+- Corrected the `svgShapeCountMin` / `svgShapeCountMax` description from “Minimum…” to “External SVG shape count range”.
+- Clarified what `#lines` vs `[]` actually enable.
+- Minor wording cleanup for consistency with the code.
